@@ -1,0 +1,63 @@
+@model ComplaintManagement.Web.ViewModels.ManagerReviewViewModel
+
+@{
+    ViewBag.Title = "Manager Review";
+}
+
+<h2 class="page-header">
+    <i class="bi bi-person-check"></i> @ViewBag.Title
+</h2>
+
+<div class="row">
+    <div class="col-lg-8">
+        @using (Html.BeginForm("ManagerReview", "Complaints", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.ComplaintId)
+
+            <div class="card">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);">
+                    <h5 class="mb-0"><i class="bi bi-person-check-fill"></i> Manager Decision</h5>
+                </div>
+                <div class="card-body">
+                    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">@Html.DisplayNameFor(m => m.Approved)</label>
+                        <div class="form-check">
+                            @Html.RadioButtonFor(m => m.Approved, true, new { @class = "form-check-input", id = "approved-yes" })
+                            <label class="form-check-label text-success fw-bold" for="approved-yes">
+                                <i class="bi bi-check-circle"></i> Approve - Send to Administrative Team
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            @Html.RadioButtonFor(m => m.Approved, false, new { @class = "form-check-input", id = "approved-no" })
+                            <label class="form-check-label text-warning fw-bold" for="approved-no">
+                                <i class="bi bi-arrow-counterclockwise"></i> Reject - Return to Legal Team
+                            </label>
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Approved, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Notes, new { @class = "form-label fw-bold" })
+                        @Html.TextAreaFor(m => m.Notes, new { @class = "form-control", rows = 6, placeholder = "Enter your review notes and feedback..." })
+                        @Html.ValidationMessageFor(m => m.Notes, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        @Html.ActionLink("Cancel", "Details", new { id = Model.ComplaintId }, new { @class = "btn btn-outline-secondary" })
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-send"></i> Submit Review
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+}

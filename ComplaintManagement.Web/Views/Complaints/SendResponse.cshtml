@@ -1,0 +1,47 @@
+@model ComplaintManagement.Web.ViewModels.SendResponseViewModel
+
+@{
+    ViewBag.Title = "Send Response to Customer";
+}
+
+<h2 class="page-header">
+    <i class="bi bi-send"></i> @ViewBag.Title
+</h2>
+
+<div class="row">
+    <div class="col-lg-8">
+        @using (Html.BeginForm("SendResponse", "Complaints", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.ComplaintId)
+
+            <div class="card">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                    <h5 class="mb-0"><i class="bi bi-envelope-check"></i> Customer Response</h5>
+                </div>
+                <div class="card-body">
+                    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.ResponseText, new { @class = "form-label fw-bold" })
+                        @Html.TextAreaFor(m => m.ResponseText, new { @class = "form-control", rows = 12, placeholder = "Draft the official response to the customer. Include the outcome of the complaint analysis and any actions taken..." })
+                        @Html.ValidationMessageFor(m => m.ResponseText, "", new { @class = "text-danger small" })
+                        <div class="form-text">This response will be sent to the customer via email.</div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        @Html.ActionLink("Cancel", "Details", new { id = Model.ComplaintId }, new { @class = "btn btn-outline-secondary" })
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-send-check"></i> Send Response
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+}

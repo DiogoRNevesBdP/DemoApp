@@ -1,0 +1,53 @@
+@model IEnumerable<ComplaintManagement.Web.ViewModels.TeamListViewModel>
+
+@{
+    ViewBag.Title = "Manage Teams";
+}
+
+<h2>@ViewBag.Title</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <strong>No teams found.</strong>
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var team in Model)
+        {
+            <div class="col-md-4">
+                <div class="panel @(team.IsActive ? "panel-primary" : "panel-default")">
+                    <div class="panel-heading">
+                        <h4>@team.TeamName</h4>
+                    </div>
+                    <div class="panel-body">
+                        <dl>
+                            <dt>Type:</dt>
+                            <dd>@team.TeamType</dd>
+
+                            <dt>Description:</dt>
+                            <dd>@team.Description</dd>
+
+                            <dt>Members:</dt>
+                            <dd><strong>@team.MemberCount</strong> active members</dd>
+
+                            <dt>Status:</dt>
+                            <dd>
+                                @if (team.IsActive)
+                                {
+                                    <span class="label label-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="label label-default">Inactive</span>
+                                }
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

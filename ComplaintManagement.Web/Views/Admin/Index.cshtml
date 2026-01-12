@@ -1,0 +1,167 @@
+@model ComplaintManagement.Web.ViewModels.DashboardViewModel
+
+@{
+    ViewBag.Title = "Admin Dashboard";
+}
+
+<h2 class="page-header">
+    <i class="bi bi-speedometer2"></i> Admin Dashboard
+</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-center border-0" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <div class="card-body">
+                <h2 class="display-4 fw-bold">@Model.TotalComplaints</h2>
+                <p class="mb-0"><i class="bi bi-clipboard-data"></i> Total Complaints</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-0" style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); color: white;">
+            <div class="card-body">
+                <h2 class="display-4 fw-bold">@Model.ImportedComplaints</h2>
+                <p class="mb-0"><i class="bi bi-download"></i> Imported</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-0" style="background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%); color: white;">
+            <div class="card-body">
+                <h2 class="display-4 fw-bold">@(Model.UnderValidation + Model.UnderLegalAnalysis + Model.AwaitingManagerApproval + Model.UnderAdministrativeReview)</h2>
+                <p class="mb-0"><i class="bi bi-clock-history"></i> In Progress</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-0" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white;">
+            <div class="card-body">
+                <h2 class="display-4 fw-bold">@Model.ClosedComplaints</h2>
+                <p class="mb-0"><i class="bi bi-check-circle"></i> Closed</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Complaints by Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <tr>
+                            <td><i class="bi bi-circle-fill text-warning"></i> Under Validation</td>
+                            <td class="text-end"><span class="badge bg-warning">@Model.UnderValidation</span></td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-circle-fill text-info"></i> Under Legal Analysis</td>
+                            <td class="text-end"><span class="badge bg-info">@Model.UnderLegalAnalysis</span></td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-circle-fill text-primary"></i> Awaiting Manager Approval</td>
+                            <td class="text-end"><span class="badge bg-primary">@Model.AwaitingManagerApproval</span></td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-circle-fill text-secondary"></i> Under Administrative Review</td>
+                            <td class="text-end"><span class="badge bg-secondary">@Model.UnderAdministrativeReview</span></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> System Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <tr>
+                            <td><i class="bi bi-people-fill text-success"></i> Active Users</td>
+                            <td class="text-end"><span class="badge bg-success">@Model.TotalUsers</span></td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-diagram-3-fill text-primary"></i> Active Teams</td>
+                            <td class="text-end"><span class="badge bg-primary">@Model.TotalTeams</span></td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-building text-info"></i> Supervised Entities</td>
+                            <td class="text-end"><span class="badge bg-info">@Model.TotalSupervisedEntities</span></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-clock"></i> Recent Complaints</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.RecentComplaints != null && Model.RecentComplaints.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Complaint #</th>
+                                    <th>Customer</th>
+                                    <th>Entity</th>
+                                    <th>Status</th>
+                                    <th>Received</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var complaint in Model.RecentComplaints)
+                                {
+                                    <tr>
+                                        <td><strong>@complaint.ComplaintNumber</strong></td>
+                                        <td>@complaint.CustomerName</td>
+                                        <td>@complaint.SupervisedEntityName</td>
+                                        <td>
+                                            @{
+                                                var statusText = complaint.Status.ToString();
+                                            }
+                                            @if (statusText.Contains("Closed"))
+                                            {
+                                                <span class="badge bg-success">@complaint.Status</span>
+                                            }
+                                            else if (statusText.Contains("Validation") || statusText.Contains("Analysis"))
+                                            {
+                                                <span class="badge bg-warning text-dark">@complaint.Status</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-info">@complaint.Status</span>
+                                            }
+                                        </td>
+                                        <td>@complaint.ReceivedDate.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            <a href="@Url.Action("Details", "Complaints", new { id = complaint.ComplaintId })" class="btn btn-sm btn-outline-primary">Details</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info mb-0">
+                        <i class="bi bi-info-circle"></i> No complaints have been received yet.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "ms-dotnettools.csharp",
+    "ms-dotnettools.csdevkit",
+    "ms-mssql.mssql",
+    "jchannon.csharpextensions",
+    "kreativ-software.csharpextensions",
+    "formulahendry.dotnet-test-explorer"
+  ]
+}

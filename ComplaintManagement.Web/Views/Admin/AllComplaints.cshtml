@@ -1,0 +1,87 @@
+@model IEnumerable<ComplaintManagement.Web.ViewModels.ComplaintListViewModel>
+
+@{
+    ViewBag.Title = "All Complaints";
+}
+
+<h2>@ViewBag.Title</h2>
+
+<p>
+    <strong>Total: @Model.Count() complaints</strong>
+</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <strong>No complaints found.</strong> The system has no complaints yet.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Complaint #</th>
+                    <th>Customer</th>
+                    <th>Supervised Entity</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Received Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><strong>@item.ComplaintNumber</strong></td>
+                        <td>@item.CustomerName</td>
+                        <td>@item.SupervisedEntityName</td>
+                        <td>@item.Category</td>
+                        <td>
+                            @{
+                                var statusClass = "status-badge ";
+                                switch (item.Status)
+                                {
+                                    case ComplaintManagement.Web.Models.ComplaintStatus.Imported:
+                                        statusClass += "status-imported";
+                                        break;
+                                    case ComplaintManagement.Web.Models.ComplaintStatus.UnderValidation:
+                                        statusClass += "status-validation";
+                                        break;
+                                    case ComplaintManagement.Web.Models.ComplaintStatus.UnderLegalAnalysis:
+                                        statusClass += "status-legal";
+                                        break;
+                                    case ComplaintManagement.Web.Models.ComplaintStatus.AwaitingManagerApproval:
+                                        statusClass += "status-manager";
+                                        break;
+                                    case ComplaintManagement.Web.Models.ComplaintStatus.ManagerApproved:
+                                        statusClass += "status-approved";
+                                        break;
+                                    case ComplaintManagement.Web.Models.ComplaintStatus.ManagerRejected:
+                                        statusClass += "status-rejected";
+                                        break;
+                                    case ComplaintManagement.Web.Models.ComplaintStatus.UnderAdministrativeReview:
+                                        statusClass += "status-administrative";
+                                        break;
+                                    case ComplaintManagement.Web.Models.ComplaintStatus.ResponseSent:
+                                        statusClass += "status-sent";
+                                        break;
+                                    case ComplaintManagement.Web.Models.ComplaintStatus.Closed:
+                                        statusClass += "status-closed";
+                                        break;
+                                }
+                            }
+                            <span class="@statusClass">@item.Status</span>
+                        </td>
+                        <td>@item.ReceivedDate.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @Html.ActionLink("View", "Details", "Complaints", new { id = item.ComplaintId }, new { @class = "btn btn-sm btn-info" })
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

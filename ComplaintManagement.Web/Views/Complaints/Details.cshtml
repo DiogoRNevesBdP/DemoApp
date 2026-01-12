@@ -1,0 +1,262 @@
+@model ComplaintManagement.Web.ViewModels.ComplaintDetailsViewModel
+@using ComplaintManagement.Web.Models
+
+@{
+    ViewBag.Title = "Complaint Details";
+    var userRole = (UserRole)ViewBag.UserRole;
+}
+
+<h2 class="page-header">
+    <i class="bi bi-file-earmark-text"></i> Complaint Details - @Model.ComplaintNumber
+</h2>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Customer Information -->
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-person-circle"></i> Customer Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-sm-3 fw-bold text-muted">Name:</div>
+                    <div class="col-sm-9">@Model.CustomerName</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-3 fw-bold text-muted">ID Document:</div>
+                    <div class="col-sm-9">@Model.CustomerIdDocument</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-3 fw-bold text-muted">Email:</div>
+                    <div class="col-sm-9">@Model.CustomerEmail</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-3 fw-bold text-muted">Phone:</div>
+                    <div class="col-sm-9">@Model.CustomerPhone</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Complaint Information -->
+        <div class="card mb-4 border-primary">
+            <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <h5 class="mb-0"><i class="bi bi-exclamation-circle"></i> Complaint Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-sm-3 fw-bold text-muted">Supervised Entity:</div>
+                    <div class="col-sm-9">@Model.SupervisedEntityName</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-3 fw-bold text-muted">Category:</div>
+                    <div class="col-sm-9"><span class="badge bg-secondary">@Model.Category</span></div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-3 fw-bold text-muted">Received Date:</div>
+                    <div class="col-sm-9"><i class="bi bi-calendar-event"></i> @Model.ReceivedDate.ToString("dd/MM/yyyy HH:mm")</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-3 fw-bold text-muted">Description:</div>
+                    <div class="col-sm-9">@Model.Description</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workflow Steps -->
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-diagram-3"></i> Workflow Progress</h5>
+            </div>
+            <div class="card-body">
+                <!-- Validation -->
+                <div class="workflow-step @(Model.Status >= ComplaintStatus.UnderValidation ? "completed" : "") @(Model.Status == ComplaintStatus.UnderValidation ? "active" : "")">
+                    <h5><i class="bi bi-check-circle"></i> <strong>1. Validation</strong></h5>
+                    @if (Model.ValidationStartDate.HasValue)
+                    {
+                        <p class="mb-1"><strong>Started:</strong> @Model.ValidationStartDate.Value.ToString("dd/MM/yyyy HH:mm") by <span class="text-primary">@Model.ValidationUserName</span></p>
+                    }
+                    @if (Model.ValidationCompletedDate.HasValue)
+                    {
+                        <p class="mb-1"><strong>Completed:</strong> @Model.ValidationCompletedDate.Value.ToString("dd/MM/yyyy HH:mm")</p>
+                        <p class="mb-0"><strong>Notes:</strong> @Model.ValidationNotes</p>
+                    }
+                </div>
+
+                <!-- Legal Analysis -->
+                <div class="workflow-step @(Model.Status >= ComplaintStatus.UnderLegalAnalysis && Model.Status != ComplaintStatus.Closed ? "completed" : "") @(Model.Status == ComplaintStatus.UnderLegalAnalysis ? "active" : "")">
+                    <h5><i class="bi bi-briefcase"></i> <strong>2. Legal Analysis</strong></h5>
+                    @if (Model.LegalAnalysisStartDate.HasValue)
+                    {
+                        <p class="mb-1"><strong>Started:</strong> @Model.LegalAnalysisStartDate.Value.ToString("dd/MM/yyyy HH:mm") by <span class="text-primary">@Model.LegalAnalystUserName</span></p>
+                    }
+                    @if (Model.LegalAnalysisCompletedDate.HasValue)
+                    {
+                        <p class="mb-1"><strong>Completed:</strong> @Model.LegalAnalysisCompletedDate.Value.ToString("dd/MM/yyyy HH:mm")</p>
+                        <p class="mb-0"><strong>Analysis:</strong> @Model.LegalAnalysisNotes</p>
+                    }
+                </div>
+
+                <!-- Manager Review -->
+                <div class="workflow-step @(Model.Status >= ComplaintStatus.AwaitingManagerApproval && Model.Status != ComplaintStatus.ManagerRejected ? "completed" : "") @(Model.Status == ComplaintStatus.AwaitingManagerApproval ? "active" : "")">
+                    <h5><i class="bi bi-person-check"></i> <strong>3. Manager Review</strong></h5>
+                    @if (Model.ManagerReviewDate.HasValue)
+                    {
+                        <p class="mb-1"><strong>Reviewed:</strong> @Model.ManagerReviewDate.Value.ToString("dd/MM/yyyy HH:mm") by <span class="text-primary">@Model.ManagerUserName</span></p>
+                        <p class="mb-1"><strong>Decision:</strong>
+                            @if (Model.ManagerApproved == true)
+                            {
+                                <span class="badge bg-success"><i class="bi bi-check-lg"></i> Approved</span>
+                            }
+                            else if (Model.ManagerApproved == false)
+                            {
+                                <span class="badge bg-danger"><i class="bi bi-x-lg"></i> Rejected</span>
+                            }
+                        </p>
+                        <p class="mb-0"><strong>Notes:</strong> @Model.ManagerNotes</p>
+                    }
+                </div>
+
+                <!-- Administrative Review -->
+                <div class="workflow-step @(Model.Status >= ComplaintStatus.UnderAdministrativeReview ? "completed" : "") @(Model.Status == ComplaintStatus.UnderAdministrativeReview ? "active" : "")">
+                    <h5><i class="bi bi-clipboard-check"></i> <strong>4. Administrative Review</strong></h5>
+                    @if (Model.AdministrativeReviewStartDate.HasValue)
+                    {
+                        <p class="mb-1"><strong>Started:</strong> @Model.AdministrativeReviewStartDate.Value.ToString("dd/MM/yyyy HH:mm") by <span class="text-primary">@Model.AdministrativeUserName</span></p>
+                    }
+                    @if (Model.ResponseSentDate.HasValue)
+                    {
+                        <p class="mb-1"><strong>Response Sent:</strong> @Model.ResponseSentDate.Value.ToString("dd/MM/yyyy HH:mm")</p>
+                        <p class="mb-0"><strong>Response to Customer:</strong> @Model.ResponseToCustomer</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- History -->
+        @if (Model.History != null && Model.History.Any())
+        {
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Action History</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th><i class="bi bi-calendar"></i> Date</th>
+                                    <th><i class="bi bi-person"></i> User</th>
+                                    <th><i class="bi bi-lightning"></i> Action</th>
+                                    <th><i class="bi bi-arrow-left-right"></i> Status Change</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var history in Model.History)
+                                {
+                                    <tr>
+                                        <td class="text-nowrap">@history.ActionDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td>@history.UserName</td>
+                                        <td>@history.Action</td>
+                                        <td><span class="text-muted">@history.OldStatus</span> <i class="bi bi-arrow-right"></i> <span class="text-success fw-bold">@history.NewStatus</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Actions Panel -->
+        <div class="card mb-4 border-warning">
+            <div class="card-header text-white" style="background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);">
+                <h5 class="mb-0"><i class="bi bi-lightning-charge"></i> Available Actions</h5>
+            </div>
+            <div class="card-body">
+                @if (userRole == UserRole.ValidationTeamMember)
+                {
+                    if (Model.Status == ComplaintStatus.Imported)
+                    {
+                        using (Html.BeginForm("StartValidation", "Complaints", new { id = Model.ComplaintId }, FormMethod.Post, new { @class = "mb-2" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-play-circle"></i> Start Validation
+                            </button>
+                        }
+                    }
+                    else if (Model.Status == ComplaintStatus.UnderValidation)
+                    {
+                        <a href="@Url.Action("CompleteValidation", new { id = Model.ComplaintId })" class="btn btn-success w-100 mb-2">
+                            <i class="bi bi-check-circle"></i> Complete Validation
+                        </a>
+                    }
+                }
+                else if (userRole == UserRole.LegalTeamMember)
+                {
+                    if (Model.Status == ComplaintStatus.UnderLegalAnalysis && !Model.LegalAnalysisStartDate.HasValue)
+                    {
+                        using (Html.BeginForm("StartLegalAnalysis", "Complaints", new { id = Model.ComplaintId }, FormMethod.Post, new { @class = "mb-2" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-play-circle"></i> Start Legal Analysis
+                            </button>
+                        }
+                    }
+                    else if (Model.Status == ComplaintStatus.UnderLegalAnalysis && Model.LegalAnalysisStartDate.HasValue)
+                    {
+                        <a href="@Url.Action("CompleteLegalAnalysis", new { id = Model.ComplaintId })" class="btn btn-success w-100 mb-2">
+                            <i class="bi bi-check-circle"></i> Complete Legal Analysis
+                        </a>
+                    }
+                }
+                else if (userRole == UserRole.LegalManager)
+                {
+                    if (Model.Status == ComplaintStatus.AwaitingManagerApproval)
+                    {
+                        <a href="@Url.Action("ManagerReview", new { id = Model.ComplaintId })" class="btn btn-warning w-100 mb-2">
+                            <i class="bi bi-clipboard-check"></i> Review Complaint
+                        </a>
+                    }
+                }
+                else if (userRole == UserRole.AdministrativeTeamMember)
+                {
+                    if (Model.Status == ComplaintStatus.UnderAdministrativeReview && !Model.AdministrativeReviewStartDate.HasValue)
+                    {
+                        using (Html.BeginForm("StartAdministrativeReview", "Complaints", new { id = Model.ComplaintId }, FormMethod.Post, new { @class = "mb-2" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-play-circle"></i> Start Administrative Review
+                            </button>
+                        }
+                    }
+                    else if (Model.Status == ComplaintStatus.UnderAdministrativeReview && Model.AdministrativeReviewStartDate.HasValue)
+                    {
+                        <a href="@Url.Action("SendResponse", new { id = Model.ComplaintId })" class="btn btn-success w-100 mb-2">
+                            <i class="bi bi-send"></i> Send Response
+                        </a>
+                    }
+                }
+
+                <hr />
+                <a href="" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-arrow-left"></i> Back to List
+                </a>
+            </div>
+        </div>
+
+        <!-- Current Status -->
+        <div class="card border-info">
+            <div class="card-header text-white" style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);">
+                <h5 class="mb-0"><i class="bi bi-flag"></i> Current Status</h5>
+            </div>
+            <div class="card-body text-center">
+                <h3 class="status-badge status-@Model.Status.ToString().ToLower()">@Model.Status</h3>
+            </div>
+        </div>
+    </div>
+</div>

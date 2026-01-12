@@ -1,0 +1,12 @@
+@{
+    ViewBag.Title = "Home";
+}
+
+<div class="jumbotron">
+    <h1>Complaint Management System</h1>
+    <p class="lead">Welcome to the Central Bank Complaint Management System</p>
+    @if (!User.Identity.IsAuthenticated)
+    {
+        <p>@Html.ActionLink("Login", "Login", "Account", null, new { @class = "btn btn-primary btn-lg" })</p>
+    }
+</div>

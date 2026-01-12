@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Launch (IIS Express)",
+      "type": "clr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/ComplaintManagement.Web/bin/ComplaintManagement.Web.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/ComplaintManagement.Web",
+      "stopAtEntry": false,
+      "console": "internalConsole"
+    },
+    {
+      "name": "Attach to IIS Express",
+      "type": "clr",
+      "request": "attach",
+      "processName": "iisexpress.exe"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+@model ComplaintManagement.Web.ViewModels.CreateUserViewModel
+@using ComplaintManagement.Web.Models
+
+@{
+    ViewBag.Title = "Create New User";
+}
+
+<h2 class="page-header">
+    <i class="bi bi-person-plus"></i> @ViewBag.Title
+</h2>
+
+<div class="row">
+    <div class="col-lg-8">
+        @using (Html.BeginForm("CreateUser", "Admin", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="card">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <h5 class="mb-0"><i class="bi bi-person-badge"></i> User Information</h5>
+                </div>
+                <div class="card-body">
+                    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Username, new { @class = "form-label fw-bold" })
+                        @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = "Enter username" })
+                        @Html.ValidationMessageFor(m => m.Username, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.FullName, new { @class = "form-label fw-bold" })
+                        @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", placeholder = "Enter full name" })
+                        @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Email, new { @class = "form-label fw-bold" })
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email", placeholder = "user@example.com" })
+                        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Password, new { @class = "form-label fw-bold" })
+                        @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Enter password" })
+                        @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Role, new { @class = "form-label fw-bold" })
+                        @Html.DropDownListFor(m => m.Role,
+                            new SelectList(Enum.GetValues(typeof(UserRole))),
+                            "Select Role",
+                            new { @class = "form-select" })
+                        @Html.ValidationMessageFor(m => m.Role, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.TeamId, new { @class = "form-label fw-bold" })
+                        @Html.DropDownList("TeamId", (SelectList)ViewBag.Teams, "-- Select Team (Optional) --", new { @class = "form-select" })
+                        @Html.ValidationMessageFor(m => m.TeamId, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            @Html.CheckBoxFor(m => m.IsActive, new { @class = "form-check-input", id = "IsActive" })
+                            <label class="form-check-label fw-bold" for="IsActive">
+                                @Html.DisplayNameFor(m => m.IsActive)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        @Html.ActionLink("Cancel", "ManageUsers", null, new { @class = "btn btn-outline-secondary" })
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Create User
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+}

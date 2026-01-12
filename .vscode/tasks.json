@@ -1,0 +1,121 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "command": "msbuild",
+      "type": "shell",
+      "args": [
+        "ComplaintManagement.sln",
+        "/p:Configuration=Debug",
+        "/p:Platform=AnyCPU",
+        "/t:Build",
+        "/consoleloggerparameters:NoSummary"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "clean",
+      "command": "msbuild",
+      "type": "shell",
+      "args": [
+        "ComplaintManagement.sln",
+        "/t:Clean",
+        "/p:Configuration=Debug"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "rebuild",
+      "command": "msbuild",
+      "type": "shell",
+      "args": [
+        "ComplaintManagement.sln",
+        "/t:Rebuild",
+        "/p:Configuration=Debug"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "restore",
+      "command": "nuget",
+      "type": "shell",
+      "args": [
+        "restore",
+        "ComplaintManagement.sln"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "start-iisexpress",
+      "command": "powershell",
+      "type": "shell",
+      "args": [
+        "-Command",
+        "& 'C:\\Program Files\\IIS Express\\iisexpress.exe' /path:${workspaceFolder}\\ComplaintManagement.Web /port:5000"
+      ],
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^(.*)$",
+          "file": 1,
+          "location": 2,
+          "message": 3
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^.*Starting.*",
+          "endsPattern": "^.*IIS Express is running.*"
+        }
+      }
+    },
+    {
+      "label": "start-database",
+      "command": "powershell",
+      "type": "shell",
+      "args": [
+        "-File",
+        "${workspaceFolder}\\start-database.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "stop-database",
+      "command": "powershell",
+      "type": "shell",
+      "args": [
+        "-File",
+        "${workspaceFolder}\\stop-database.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "run-app",
+      "command": "powershell",
+      "type": "shell",
+      "args": [
+        "-File",
+        "${workspaceFolder}\\run-app.ps1"
+      ],
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^(.*)$",
+          "file": 1,
+          "location": 2,
+          "message": 3
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^.*Starting.*",
+          "endsPattern": "^.*Press Ctrl\\+C.*"
+        }
+      },
+      "dependsOn": ["build"]
+    }
+  ]
+}
